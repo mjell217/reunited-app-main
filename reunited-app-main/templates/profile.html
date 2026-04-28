@@ -1,0 +1,498 @@
+{% extends "base.html" %}
+
+{% block title %}Profile Settings - Reunited{% endblock %}
+{% block active_profile %}active{% endblock %}
+
+{% block content %}
+<div class="dashboard-header mb-4">
+  <h1 class="fw-bold mb-2">Profile Settings ⚙️</h1>
+  <p class="mb-0 opacity-75">Manage your account settings and preferences.</p>
+</div>
+
+<!-- Profile Form -->
+<div class="profile-card">
+  <div class="profile-card-body">
+    <form method="POST" action="" enctype="multipart/form-data" id="profileForm">
+      
+      <!-- Profile Picture Section -->
+      <div class="mb-4">
+        <label class="form-label">Profile Picture</label>
+        <div class="d-flex align-items-center gap-3 flex-column flex-md-row">
+          <div class="profile-picture-preview">
+            {% if session.profile_picture %}
+              <img src="{{ url_for('uploaded_file', filename=session.profile_picture) }}" 
+                   alt="Profile Picture" id="profilePreview" class="profile-preview-img">
+            {% else %}
+              <div class="profile-preview-placeholder" id="profilePreview">
+                <i class="bi bi-person-fill"></i>
+              </div>
+            {% endif %}
+          </div>
+          <div class="flex-grow-1 text-center text-md-start">
+            <input type="file" class="form-control mb-2" id="profilePicture" name="profile_picture" 
+                   accept="image/*" style="display: none;">
+            <div class="d-flex gap-2 justify-content-center justify-content-md-start">
+              <button type="button" class="btn btn-sidebar btn-sm" id="uploadBtn">
+                <i class="bi bi-upload"></i> Upload Photo
+              </button>
+              {% if session.profile_picture %}
+                <button type="button" class="btn btn-outline-danger btn-sm" id="removeBtn">
+                  <i class="bi bi-trash"></i> Remove
+                </button>
+              {% endif %}
+            </div>
+            <small class="text-muted">Recommended: Square image, max 16MB. Supported formats: JPG, PNG, GIF, WebP</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Fields -->
+      <div class="profile-form-row">
+        <div class="profile-form-group">
+          <label for="fullName" class="form-label">Full Name</label>
+          <input type="text" id="fullName" name="full_name" class="form-control" 
+                 value="{{ session.full_name }}" required>
+        </div>
+        
+        <div class="profile-form-group">
+          <label for="email" class="form-label">Email</label>
+          <input type="email" id="email" name="email" class="form-control" 
+                 value="{{ session.email }}" required>
+        </div>
+      </div>
+      
+      <div class="profile-form-row">
+        <div class="profile-form-group">
+          <label class="form-label" for="phone">Phone Number</label>
+          <input type="tel" class="form-control" id="phone" name="phone" 
+                 value="{{ session.phone }}" required>
+        </div>
+        
+        <div class="profile-form-group">
+          <label for="password" class="form-label">Change Password</label>
+          <input type="password" id="password" name="password" class="form-control" 
+                 placeholder="Leave blank to keep current password">
+          <small class="text-muted">Only fill this if you want to change your password</small>
+        </div>
+      </div>
+      
+      <div class="profile-form-actions">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmModal">
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-dark text-white">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmModalLabel">Confirm Changes</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to save these changes to your profile?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmSave">Yes, Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* Profile card matching light dashboard theme */
+.profile-card {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2rem;
+  max-width: 800px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.profile-card-body {
+  padding: 1.5rem;
+}
+
+/* Form layout */
+.profile-form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+/* Ensure form inputs are full-width on mobile */
+.profile-form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-form-actions {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+/* Profile picture styles */
+.profile-picture-preview {
+  touch-action: none; /* Prevent default touch behaviors */
+}
+
+.profile-preview-img {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e5e7eb;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.profile-preview-placeholder {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  border: 2px solid #e5e7eb;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* Primary button */
+.btn-primary-custom {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  color: white;
+  font-size: 14px;
+  width: 100%;
+  max-width: 200px;
+}
+
+.btn-primary-custom:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.25);
+  color: white;
+}
+
+/* Form controls */
+.profile-card .form-control {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  color: #111827;
+  padding: 0.5rem;
+  font-size: 14px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.profile-card .form-control:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+.profile-card .form-label {
+  color: #374151;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  font-size: 14px;
+}
+
+.profile-card .text-muted {
+  color: #6b7280 !important;
+  font-size: 0.75rem;
+}
+
+/* Responsive adjustments */
+@media (min-width: 768px) {
+  .profile-form-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .profile-card-body {
+    padding: 2rem;
+  }
+
+  .profile-preview-img,
+  .profile-preview-placeholder {
+    width: 80px;
+    height: 80px;
+    font-size: 24px;
+  }
+
+  .btn-primary-custom {
+    padding: 12px 30px;
+    font-size: 16px;
+    width: auto;
+  }
+
+  .profile-card .form-control {
+    padding: 0.75rem;
+    font-size: 16px;
+  }
+
+  .profile-card .form-label {
+    font-size: 16px;
+  }
+
+  .profile-card .text-muted {
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .dashboard-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .dashboard-header p {
+    font-size: 0.9rem;
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* Drag and drop highlight */
+.profile-picture-preview.dragover {
+  background: rgba(102, 126, 234, 0.1);
+  border: 2px dashed #667eea;
+}
+</style>
+
+<script>
+// Profile picture handling
+document.getElementById('uploadBtn').addEventListener('click', function() {
+    document.getElementById('profilePicture').click();
+});
+
+document.getElementById('profilePicture').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        // Validate file type
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('Please select a valid image file (JPG, PNG, GIF, WebP)');
+            e.target.value = '';
+            return;
+        }
+        
+        // Validate file size (16MB)
+        if (file.size > 16 * 1024 * 1024) {
+            alert('File size must be less than 16MB');
+            e.target.value = '';
+            return;
+        }
+        
+        // Preview image
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('profilePreview');
+            preview.innerHTML = '<img src="' + e.target.result + '" alt="Profile Preview" class="profile-preview-img">';
+            
+            // Show remove button if it doesn't exist
+            const removeBtn = document.getElementById('removeBtn');
+            if (!removeBtn) {
+                const uploadBtn = document.getElementById('uploadBtn');
+                const newRemoveBtn = document.createElement('button');
+                newRemoveBtn.type = 'button';
+                newRemoveBtn.className = 'btn btn-outline-danger btn-sm';
+                newRemoveBtn.id = 'removeBtn';
+                newRemoveBtn.innerHTML = '<i class="bi bi-trash"></i> Remove';
+                uploadBtn.parentNode.insertBefore(newRemoveBtn, uploadBtn.nextSibling);
+                
+                // Add event listener to new remove button
+                newRemoveBtn.addEventListener('click', removeProfilePicture);
+            }
+            
+            // Remove any "remove profile picture" flag since we're uploading a new one
+            const removeFlag = document.getElementById('removeProfileFlag');
+            if (removeFlag) {
+                removeFlag.remove();
+            }
+            
+            // Show notification
+            showNotification('New profile picture selected. Click "Save Changes" to update.', 'info');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Remove profile picture - LOCAL ONLY (doesn't save to server yet)
+function removeProfilePicture() {
+    if (confirm('Are you sure you want to remove your profile picture?')) {
+        // Clear the file input
+        const fileInput = document.getElementById('profilePicture');
+        fileInput.value = '';
+        
+        // Set a hidden input to indicate removal
+        let hiddenInput = document.getElementById('removeProfileFlag');
+        if (!hiddenInput) {
+            hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'remove_profile_picture';
+            hiddenInput.id = 'removeProfileFlag';
+            hiddenInput.value = 'true';
+            document.getElementById('profileForm').appendChild(hiddenInput);
+        }
+        
+        // Update preview
+        const preview = document.getElementById('profilePreview');
+        if (preview.querySelector('img')) {
+            preview.innerHTML = '<div class="profile-preview-placeholder"><i class="bi bi-person-fill"></i></div>';
+        }
+        
+        // Hide remove button
+        const removeBtn = document.getElementById('removeBtn');
+        if (removeBtn) {
+            removeBtn.style.display = 'none';
+        }
+        
+        // Show notification
+        showNotification('Profile picture will be removed when you save changes.', 'info');
+    }
+}
+
+// Show notification function
+function showNotification(message, type) {
+    // Remove any existing notifications
+    const existingNotification = document.querySelector('.temp-notification');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
+    
+    const notification = document.createElement('div');
+    notification.className = 'alert alert-' + (type === 'info' ? 'info' : 'danger') + ' temp-notification mt-3';
+    notification.innerHTML = '<div class="d-flex align-items-center"><i class="bi ' + (type === 'info' ? 'bi-info-circle' : 'bi-exclamation-triangle') + ' me-2"></i><span>' + message + '</span></div>';
+    
+    const formActions = document.querySelector('.profile-form-actions');
+    if (formActions) {
+        formActions.parentNode.insertBefore(notification, formActions);
+    }
+    
+    // Auto-remove after 5 seconds
+    setTimeout(function() {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+
+// Add event listener to existing remove button if it exists
+const existingRemoveBtn = document.getElementById('removeBtn');
+if (existingRemoveBtn) {
+    existingRemoveBtn.addEventListener('click', removeProfilePicture);
+}
+
+// Form submission
+document.getElementById('confirmSave').addEventListener('click', function() {
+    // Check if there are pending changes to profile picture
+    const fileInput = document.getElementById('profilePicture');
+    const removeFlag = document.getElementById('removeProfileFlag');
+    
+    // Check if user has an existing profile picture
+    const preview = document.getElementById('profilePreview');
+    const hasExistingPicture = preview && preview.querySelector('img') !== null;
+    
+    if ((fileInput.files.length > 0 || removeFlag) && hasExistingPicture) {
+        // Show confirmation message
+        const modalBody = document.querySelector('#confirmModal .modal-body');
+        const originalText = modalBody.innerHTML;
+        
+        let pictureMessage = '';
+        if (removeFlag) {
+            pictureMessage = 'Your profile picture will be removed.';
+        } else if (fileInput.files.length > 0) {
+            pictureMessage = 'Your profile picture will be updated.';
+        }
+        
+        modalBody.innerHTML = '<div><p>Are you sure you want to save these changes to your profile?</p><div class="alert alert-info mt-3 mb-0"><i class="bi bi-info-circle me-2"></i>' + pictureMessage + '</div></div>';
+        
+        // Get modal instance
+        const modalElement = document.getElementById('confirmModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+        
+        // Restore original text when modal hides
+        modalElement.addEventListener('hidden.bs.modal', function() {
+            modalBody.innerHTML = originalText;
+        }, { once: true });
+        
+        // When user confirms, submit the form
+        const confirmButton = document.querySelector('#confirmModal #confirmSave');
+        const originalHandler = confirmButton.onclick;
+        
+        confirmButton.onclick = function() {
+            document.getElementById('profileForm').submit();
+        };
+        
+        // Clean up
+        modalElement.addEventListener('hidden.bs.modal', function() {
+            confirmButton.onclick = originalHandler;
+        }, { once: true });
+    } else {
+        // No profile picture changes, just submit
+        document.getElementById('profileForm').submit();
+    }
+});
+
+// Drag and drop functionality
+const uploadArea = document.querySelector('.profile-picture-preview');
+if (uploadArea) {
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function(eventName) {
+        uploadArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(function(eventName) {
+        uploadArea.addEventListener(eventName, highlight, false);
+    });
+
+    ['dragleave', 'drop'].forEach(function(eventName) {
+        uploadArea.addEventListener(eventName, unhighlight, false);
+    });
+
+    function highlight(e) {
+        uploadArea.classList.add('dragover');
+    }
+
+    function unhighlight(e) {
+        uploadArea.classList.remove('dragover');
+    }
+
+    uploadArea.addEventListener('drop', handleDrop, false);
+
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        
+        if (files.length > 0) {
+            document.getElementById('profilePicture').files = files;
+            // Trigger change event
+            const event = new Event('change', { bubbles: true });
+            document.getElementById('profilePicture').dispatchEvent(event);
+        }
+    }
+}
+</script>
+{% endblock %}
